@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Text Converter — Online Text Tools</title>
+  <meta name="description" content="Convert, clean, and format your text instantly — uppercase, lowercase, remove diacritics, base64, slugify, markdown to HTML, and more." />
+  <style>
+    :root{--bg:#f6f7fb;--card:#fff;--accent:#7c3aed;--muted:#6b7280}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,'Helvetica Neue',Arial;background:var(--bg);color:#111}
+    .wrap{max-width:980px;margin:28px auto;padding:20px}
+    .card{background:var(--card);border-radius:14px;padding:20px;box-shadow:0 8px 30px rgba(2,6,23,0.06)}
+    h1{margin:0 0 8px;font-size:22px}
+    p.lead{margin:0 0 16px;color:var(--muted)}
+    textarea{width:100%;min-height:180px;padding:12px;border-radius:10px;border:1px solid #e6e9ef;font-size:15px;resize:vertical}
+    .row{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+    .btn{padding:10px 14px;border-radius:10px;border:0;background:linear-gradient(90deg,var(--accent),#a78bfa);color:#fff;font-weight:600;cursor:pointer}
+    .btn-ghost{background:transparent;border:1px solid #e6e9ef;color:#111;padding:9px 12px;border-radius:10px;cursor:pointer}
+    .select, .input{padding:10px;border-radius:10px;border:1px solid #e6e9ef}
+    .col{flex:1;min-width:200px}
+    .small{font-size:13px;color:var(--muted)}
+    .result{margin-top:14px;padding:12px;border-radius:10px;border:1px dashed #e6e9ef;background:#fcfcfe;min-height:80px}
+    .flex{display:flex;gap:8px;align-items:center}
+    .badge{padding:6px 10px;background:#eef2ff;border-radius:999px;color:#4f46e5;font-weight:600}
+    footer{margin-top:16px;color:var(--muted);font-size:13px;text-align:center}
+    .ops{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+    @media(max-width:720px){.row{flex-direction:column}}
+    .copy-ok{color:green;margin-left:8px;font-size:13px}
+    #previewHtml{border-radius:10px;padding:12px;border:1px solid #eee;background:#fff;margin-top:12px}
+  </style>
+
+  <!-- Optional: markdown parser -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>Text Converter</h1>
+      <p class="lead">Convert, clean, and format your text instantly — 100% client-side, no server required.</p>
+
+      <textarea id="input" placeholder="Paste or type your text here..."></textarea>
+
+      <div class="row" style="margin-top:14px">
+        <div class="col">
+          <label class="small">Quick Actions</label>
+          <div class="ops" id="ops">
+            <button class="btn-ghost" data-op="upper">UPPERCASE</button>
+            <button class="btn-ghost" data-op="lower">lowercase</button>
+            <button class="btn-ghost" data-op="title">Title Case</button>
+            <button class="btn-ghost" data-op="sentence">Sentence case</button>
+            <button class="btn-ghost" data-op="trim">Trim</button>
+            <button class="btn-ghost" data-op="removeExtra">Remove extra spaces</button>
+            <button class="btn-ghost" data-op="reverse">Reverse text</button>
+            <button class="btn-ghost" data-op="removeDiacritics">Remove accents</button>
+            <button class="btn-ghost" data-op="slugify">Slugify</button>
+            <button class="btn-ghost" data-op="markdown">Markdown → HTML</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:20px">
+        <button class="btn" id="copyBtn">Copy Result</button>
+        <button class="btn" id="downloadBtn">Download .txt</button>
+      </div>
+
+      <h3 style="margin-top:20px">Result:</h3>
+      <div id="output" class="result"></div>
+      <div id="previewHtml"></div>
+    </div>
+
+    <footer>© 2025 Text Converter | Built by Simp ✦</footer>
+  </div>
+
+  <script>
+    const input = document.getElementById("input");
+    const output = document.getElementById("output");
+    const ops = document.getElementById("ops");
+    const preview = document.getElementById("previewHtml");
+
+    function removeDiacritics(str) {
+      return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    }
+    function slugify(str) {
+      return removeDiacritics(str)
+        .toLowerCase()
+        .replace(/[^a-z0-9\s-]/g, "")
+        .trim()
+        .replace(/\s+/g, "-");
+    }
+
+    function toTitleCase(str) {
+      return str.replace(/\w\S*/g, w => w.charAt(0).toUpperCase() + w.substr(1).toLowerCase());
+    }
+
+    function toSentenceCase(str) {
+      return str.replace(/(^\s*\w|[\.\!\?]\s*\w)/g, c => c.toUpperCase());
+    }
+
+    ops.addEventListener("click", e => {
+      if (!e.target.dataset.op) return;
+      let text = input.value;
+      switch (e.target.dataset.op) {
+        case "upper": text = text.toUpperCase(); break;
+        case "lower": text = text.toLowerCase(); break;
+        case "title": text = toTitleCase(text); break;
+        case "sentence": text = toSentenceCase(text); break;
+        case "trim": text = text.trim(); break;
+        case "removeExtra": text = text.replace(/\s+/g, " "); break;
+        case "reverse": text = text.split("").reverse().join(""); break;
+        case "removeDiacritics": text = removeDiacritics(text); break;
+        case "slugify": text = slugify(text); break;
+        case "markdown": 
+          preview.innerHTML = marked.parse(text);
+          break;
+      }
+      output.textContent = text;
+    });
+
+    document.getElementById("copyBtn").onclick = () => {
+      navigator.clipboard.writeText(output.textContent);
+      alert("Copied to clipboard!");
+    };
+
+    document.getElementById("downloadBtn").onclick = () => {
+      const blob = new Blob([output.textContent], { type: "text/plain" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "converted.txt";
+      a.click();
+    };
+  </script>
+</body>
+</html>
